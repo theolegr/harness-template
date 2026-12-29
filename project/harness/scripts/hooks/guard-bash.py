@@ -13,6 +13,9 @@ Commands are split quote-aware (a `|` inside a grep pattern is not a pipe), and
 what a line hands to a shell (`bash -c "…"`, `eval`, a heredoc fed to `sh`) is
 checked too. Tests: tests/test_guard_bash.py in the template repo.
 
+Each refusal or question is logged for the retro (harness/scripts/retro.py): the rule and the
+programs of the line, so a rule that keeps asking about `ls deploy/` shows up as one to narrow.
+
 A safety net, not a sandbox: it matches command patterns, so it catches an
 agent's mistakes, not every way to do damage (a script can still delete
 files). For unattended runs, use a sandbox.
@@ -21,6 +24,7 @@ Edit the lists below per project. Anything not matched goes through the normal
 permission flow.
 """
 import json
+import os
 import re
 import shlex
 import sys
@@ -154,6 +158,19 @@ def deny_reason(toks):
     return None
 
 
+def record(kind, reason, cmd, cwd):
+    """One event for the retro (harness/scripts/retro.py): the rule and the programs of the line,
+    never the line itself — it may hold a secret. Best effort: a hook never fails on its bookkeeping."""
+    try:
+        sys.dont_write_bytecode = True   # no __pycache__ in harness/scripts/
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+        import retro
+        progs = sorted({p for p in (prog_of(t) for t in segments(cmd)) if p})[:8]
+        retro.log("guard", cwd=cwd, decision=kind, rule=reason, programs=progs)
+    except Exception:
+        pass
+
+
 def decide(kind, reason):
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
@@ -184,11 +201,13 @@ def check(cmd):
 
 def main():
     try:
-        cmd = json.load(sys.stdin).get("tool_input", {}).get("command", "")
+        payload = json.load(sys.stdin)
+        cmd = payload.get("tool_input", {}).get("command", "")
     except Exception:
         return
     kind, reason = check(cmd)
     if kind:
+        record(kind, reason, cmd, payload.get("cwd"))
         decide(kind, reason)
 
 

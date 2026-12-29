@@ -30,8 +30,9 @@
 #
 # Non-destructive: a file that already exists is kept as-is; if the harness
 # version differs, it is written next to it as <file>.harness-new for review.
-# Your data (GOAL, STATE, WAITING, FEATURES, EVAL, PLAN, DECISIONS, DESIGN, ARTIFACTS in
-# harness/) is never touched once it exists: no merge, no <file>.harness-new.
+# Your data (GOAL, STATE, WAITING, FEATURES, EVAL, PLAN, DECISIONS, DESIGN, ARTIFACTS, RETRO,
+# TEMPLATE-FEEDBACK in harness/) is never touched once it exists: no merge, no <file>.harness-new.
+# harness/.harness-version records the template commit installed (rewritten by each --update).
 #
 # --update (run the NEW template on the project:
 #   git -C ~/harness-template pull && ~/harness-template/init-harness.sh --update my-project)
@@ -54,7 +55,7 @@ while [ $# -gt 0 ]; do
     --type) TYPE="${2:?--type needs a value}"; shift 2;;
     --no-interview) INTERVIEW=0; shift;;
     --update) UPDATE=1; INTERVIEW=0; shift;;
-    -h|--help) sed -n '2,46s/^# \{0,1\}//p' "$0"; exit 0;;
+    -h|--help) sed -n '2,47s/^# \{0,1\}//p' "$0"; exit 0;;
     -*) echo "unknown option: $1" >&2; exit 2;;
     *) TARGET="$1"; shift;;
   esac
@@ -97,7 +98,7 @@ fi
 is_data() {
   case "$1" in
     harness/GOAL.md|harness/STATE.md|harness/WAITING.md|harness/FEATURES.json|harness/EVAL.md|harness/PLAN.md|\
-    harness/DECISIONS.md|harness/DESIGN.md|harness/ARTIFACTS.md) return 0;;
+    harness/DECISIONS.md|harness/DESIGN.md|harness/ARTIFACTS.md|harness/RETRO.md|harness/TEMPLATE-FEEDBACK.md) return 0;;
   esac
   return 1
 }
@@ -112,6 +113,24 @@ merge3() {
   fi
   rm -f "$out"; return 1
 }
+
+# The template's version: its commit when it's a git clone, else what its copy recorded (harness/template/)
+tpl_version() {
+  local top
+  top="$(git -C "$SRC" rev-parse --show-toplevel 2>/dev/null || true)"
+  if [ -n "$top" ] && [ "$(cd "$top" && pwd -P)" = "$(cd "$SRC" && pwd -P)" ] \
+     && git -C "$SRC" rev-parse -q --verify HEAD >/dev/null 2>&1; then
+    echo "commit: $(git -C "$SRC" rev-parse HEAD)"
+    echo "date: $(git -C "$SRC" log -1 --format=%cd --date=short)"
+    if [ -n "$(git -C "$SRC" status --porcelain 2>/dev/null)" ]; then echo "modified: yes (uncommitted changes in the template)"; fi
+  elif [ -f "$SRC/.harness-version" ]; then
+    grep -E '^(commit|date|modified):' "$SRC/.harness-version" || true
+  else
+    echo "commit: unknown"
+  fi
+}
+VERSION="$(tpl_version)"
+OLD_VERSION="$(grep -E '^commit:' harness/.harness-version 2>/dev/null | cut -d' ' -f2 | cut -c1-7 || true)"
 
 echo "── $([ "$UPDATE" -eq 1 ] && echo Updating || echo Installing) project harness in $TARGET"
 
@@ -151,6 +170,16 @@ while IFS= read -r f; do
   fi
 done < <(cd "$SRC/project" && find . -type f ! -name '.DS_Store' ! -path '*/__pycache__/*' | sed 's|^\./||' | sort)
 chmod +x harness/scripts/*.sh harness/scripts/*.py
+# the template version this project runs (status, retro, the template's harvest.py): tracked by git
+# (rewritten only when the version changes: an update to the same template changes nothing)
+if [ "$(grep -E '^(commit|date|modified):' harness/.harness-version 2>/dev/null || true)" != "$VERSION" ]; then
+  { echo "# Written by init-harness.sh: the harness template version this project runs. Don't edit."
+    printf '%s\n' "$VERSION"
+    echo "$([ "$UPDATE" -eq 1 ] && echo updated || echo installed): $(date +%Y-%m-%d)"
+  } > harness/.harness-version
+  NEW_VERSION="$(grep -E '^commit:' harness/.harness-version | cut -d' ' -f2 | cut -c1-7)"
+  echo "  ✎ harness/.harness-version: template ${OLD_VERSION:+$OLD_VERSION → }$NEW_VERSION"
+fi
 # tests/ only for a new project with no stack yet (a monorepo keeps its tests in its packages)
 MANIFEST=0
 for m in package.json pyproject.toml requirements.txt go.mod Cargo.toml Gemfile pom.xml build.gradle composer.json; do
@@ -169,7 +198,8 @@ if [ "$SRC" != "$TARGET/harness/template" ] && { [ ! -e harness/template ] || [ 
   (cd "$SRC" && tar --exclude .git --exclude .DS_Store --exclude __pycache__ -cf - .) \
     | (cd harness/template.tmp && tar -xf -)
   # the template's own files, listed — the next update tells them from the ones you add
-  (cd harness/template.tmp && find . -type f ! -name .harness-files | sed 's|^\./||' | sort) \
+  printf '%s\n' "$VERSION" > harness/template.tmp/.harness-version   # a clone has no .git: keep its version
+  (cd harness/template.tmp && find . -type f ! -name .harness-files ! -name .harness-version | sed 's|^\./||' | sort) \
     > harness/template.tmp/.harness-files
   # a file you added there (notes…) isn't the template's: keep it, but say where it belongs.
   # Without the list (installed by an older version), anything the new template lacks counts as yours.
@@ -181,7 +211,7 @@ if [ "$SRC" != "$TARGET/harness/template" ] && { [ ! -e harness/template ] || [ 
       fi
       mkdir -p "harness/template.tmp/$(dirname "$f")" && cp -p "harness/template/$f" "harness/template.tmp/$f"
       echo "  · kept harness/template/$f — not part of the template; harness notes belong in harness/TEMPLATE-FEEDBACK.md"
-    done < <(cd harness/template && find . -type f ! -name .DS_Store ! -name .harness-files ! -path './.git/*' \
+    done < <(cd harness/template && find . -type f ! -name .DS_Store ! -name .harness-files ! -name .harness-version ! -path './.git/*' \
                | sed 's|^\./||')
   fi
   rm -rf harness/template && mv harness/template.tmp harness/template
@@ -212,7 +242,7 @@ fi
 # 3. .gitignore — the template copy and the loop's runtime files never go in git
 touch .gitignore
 for pat in harness/template/ harness/.loop.log harness/.loop.stop harness/.check.ok harness/dashboard.html \
-           harness/.sessions-ended '*.harness-new'; do
+           harness/.sessions-ended harness/.retro-events.jsonl '*.harness-new'; do
   grep -qxF "$pat" .gitignore || echo "$pat" >> .gitignore
 done
 echo "  + .gitignore entries"
@@ -238,6 +268,14 @@ if [ "$UPDATE" -eq 1 ]; then
   if printf '%s\n' "${ADDED[@]+"${ADDED[@]}"}" | grep -qxF harness/WAITING.md; then
     echo "   New: harness/WAITING.md holds what waits on you, as questions (Q) and actions only you can do (A)."
     echo "   Ask the agent to move STATE.md's Open questions there (the status reminds it until it's done)."
+  fi
+  if printf '%s\n' "${ADDED[@]+"${ADDED[@]}"}" | grep -qxF harness/RETRO.md; then
+    echo "   New: a retro every ~10 items closed (/retro): the hooks now log what slows the work down,"
+    echo "   the status says when a retro is due, harness/RETRO.md keeps what changed and why."
+  fi
+  if [ -f harness/TEMPLATE-FEEDBACK.md ] && ! grep -q '\*\*Sent\*\*' harness/TEMPLATE-FEEDBACK.md; then
+    echo "   harness/TEMPLATE-FEEDBACK.md predates its format (Area, Seen, Gap, Fix here, Template, Sent):"
+    echo "   ask the agent to rewrite its entries that way — harness/template/project/harness/TEMPLATE-FEEDBACK.md"
   fi
   if [ "${#REVIEW[@]}" -gt 0 ]; then
     echo "   To merge by hand (you and the template changed the same lines):"

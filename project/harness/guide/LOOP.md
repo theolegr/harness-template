@@ -75,8 +75,8 @@ many runs.
 |---|---|---|---|---|
 | <name> | cron / loop / goal | | 🟡 | |
 
-**Monthly audit**: which automations cost the most? Which have no stop rule?
-Which get sharper every run vs. just run? Fewer loops that compound beat more loops.
+**At each retro** (`/retro`, every ~10 items closed): which automations cost the most? Which have
+no stop rule? Which get sharper every run vs. just run? Fewer loops that compound beat more loops.
 
 ## Parallel work
 

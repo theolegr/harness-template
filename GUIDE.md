@@ -201,6 +201,23 @@ decisions on one page, with links to the pages published for the project.
 - Skim `harness/DECISIONS.md`: do you still agree?
 - Is the goal still the right one? If not, `/harness-init`.
 
+## 9. The harness learns from your project: the retro
+
+Every ~10 items closed, the status says `↻ retro due`. Say *"retro"*: the agent
+reads what slowed the work down since the last one — the commands the guard
+asked you about (and whether they were harmless reads), the red checks it was
+sent back on, the reviews that failed, the findings you ended up cutting, the
+files that grew too long to read — asks you two questions (what annoyed you,
+what you had to repeat), and proposes at most 3 changes to the harness of this
+project, each with the number it should move. You OK each one. The next retro
+checks the numbers moved; a change that didn't help is reverted.
+`harness/RETRO.md` keeps the history. When the cause is in the harness itself
+(every project would hit it), it goes to `harness/TEMPLATE-FEEDBACK.md`, to be
+sent to the template.
+
+No commit for 30 days, and the status says so: re-read the goal before shipping
+anything.
+
 ## Cheat sheet
 
 | Say | What happens |
@@ -214,3 +231,4 @@ decisions on one page, with links to the pages published for the project.
 | *overview* / *brainstorm …* | the strategist |
 | `/design` | visual direction and first mockups, before building screens |
 | `/harness-init` | change goal, stack, features |
+| *retro* / `/retro` | what slowed us down → at most 3 changes to the harness, with your OK |

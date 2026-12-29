@@ -228,7 +228,9 @@ run_once() {
       fail_iteration "$id" "$base" "reviewer modified the working tree (maker/checker split broken)"
       return 1
     fi
-    if ! printf '%s\n' "$VERDICT_OUT" | grep -q '^VERDICT: PASS'; then
+    local v=FAIL; if printf '%s\n' "$VERDICT_OUT" | grep -q '^VERDICT: PASS'; then v=PASS; fi
+    python3 harness/scripts/retro.py log review id="$id" rounds=1 verdict="$v" by=loop >/dev/null 2>&1 || true
+    if [ "$v" != PASS ]; then
       fail_iteration "$id" "$base" "reviewer did not pass it"
       return 1
     fi

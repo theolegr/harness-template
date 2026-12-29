@@ -8,6 +8,8 @@
       "Bash(./harness/scripts/state.py)",
       "Bash(./harness/scripts/dashboard.py *)",
       "Bash(./harness/scripts/disk.py)",
+      "Bash(./harness/scripts/retro.py)",
+      "Bash(./harness/scripts/retro.py *)",
       "Bash(git status *)",
       "Bash(git diff *)",
       "Bash(git log *)",

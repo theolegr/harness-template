@@ -29,6 +29,7 @@ test, which will show what the agent actually uses.
 | I-17 | Adopt skills that land in `.claude/skills/` | S | open |
 | I-18 | Disk space taken by parallel worktrees | S | decided — warn and suggest, done |
 | I-19 | Tell what the user must do from what they must answer | S | decided — `WAITING.md`, Q and A, done |
+| I-20 | Feedback loops: the project's harness learns, the template hears it | M | decided — retro + harvest, done |
 
 Sources: own ideas, and a comparison with [pi](https://github.com/earendil-works/pi)
 (commit `69f0be6`, 2026-10-02) — see *Context* at the end. I-14 to I-17: the first real project
@@ -260,6 +261,57 @@ Both hold; our risk is doctrine piling up before it's been tested.
 
 <!-- ### I-XX — <idea> · <date>
 Chose <option> because <reason>. Done in <commit / file>. -->
+
+### I-20 — Feedback loops: the project's harness learns, the template hears it · 2026-12-02
+
+**Evidence (six real projects, read on 2026-12-01).** All six keep a
+`harness/TEMPLATE-FEEDBACK.md` — about 35 notes, most with the evidence, the fix
+made there and its tests — in five formats, one in French. One project sent its
+notes upstream (2 PRs, 3 issues); the others' say "not filed", or nothing. So
+the same gap was paid for again: one project noted that the guard asks on the
+*word* "deploy" (unattended runs stopped for hours); another hit it ten days
+later and fixed it on its own; three
+projects rewrote the secret scan; two invented the same findings triage
+(occurrence × criticality, `ACCEPTED-RISKS.md`). No project could say which
+template version it ran; three were behind. Inside each project, the loop that
+should learn from what goes wrong (`MEMORY.md`, the monthly audit) had no
+trigger and no instrument.
+
+Chose **two loops, a human deciding in both**:
+- **In each project, a retro.** The hooks log their own events — the guard's
+  refusals and questions (rule + program names, never the line), the Stop
+  hook's red checks — and `/ship` / `loop.sh` the review rounds, into
+  `harness/.retro-events.jsonl` (git-ignored, in the main checkout so
+  worktrees share it). `retro.py` adds what the backlog and the files already
+  say (findings cut, sizes of the files read at boot, overdue items, notes not
+  sent) and names what's past a threshold, with where its cause usually is. The
+  status says when a retro is due (10 items closed, or 30 days and 3 items) and
+  when the project sits idle (30 days without a commit).
+  The `retro` skill: two questions to the user, at most 3 changes, each with the
+  signal to watch; the next retro checks it and reverts what didn't help;
+  `RETRO.md` keeps the history with a snapshot of the signals.
+- **Across projects, a harvest.** `TEMPLATE-FEEDBACK.md` ships with a format
+  (Area, Seen, Gap, Fix here, Template, Sent) and is the project's data; the
+  status counts the notes not sent. `init-harness.sh` writes
+  `harness/.harness-version`. `tools/harvest.py` (template repo only) reads the
+  projects, groups the notes by area, lists the template files they edited and
+  the scripts they added, and drafts an `IDEAS.md` entry per area.
+
+Rejected: **a harness that changes itself** (every change goes through the
+user: a common complaint — more to read than one can follow — is what an
+unsupervised loop that only adds rules would produce); **logging the command
+lines** (they may hold secrets: the rule and the program names are enough to
+tell a read from an action); **a tracked event log** (a line per hook call is
+noise in every diff and a conflict in every merge); **measuring how long an
+"ask" waited** (it needs a PostToolUse hook on every Bash call; the count and
+the programs already show the problem); **auto-filing issues upstream**
+(outward-facing: the skill offers, the user OKs). Limits: the areas are guessed
+from words when a note has no **Area**; events are per machine (a cloud session
+starts with none); the older notes stay in their format until rewritten.
+Done in `retro.py`, `state.py`, `guard-bash.py`, `stop-check.sh`, `loop.sh`,
+`ship` and `retro` skills, `RETRO.md`, `TEMPLATE-FEEDBACK.md`,
+`init-harness.sh`, `tools/harvest.py`; tests in `tests/test_retro.py`,
+`tests/test_harvest.py`, `tests/smoke-install.sh`.
 
 ### I-19 — Tell what the user must do from what they must answer · 2026-11-04
 

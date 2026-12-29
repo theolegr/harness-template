@@ -48,6 +48,16 @@ their session transcripts and git history.
       plan, build, review, state update — and a forced failure (blocked item,
       row in `STATE.md` Blockers, attempt kept on its branch).
 
+## Feedback loops (I-20) — not run for real yet
+
+- [ ] `/retro` on a real project once the status says it's due: the signals
+      make sense, the user OKs ≤ 3 changes, `RETRO.md` gets its entry.
+- [ ] The next retro on that project: last time's changes checked against
+      their signal (kept or reverted).
+- [ ] `tools/harvest.py` on the projects after they rewrite their
+      `TEMPLATE-FEEDBACK.md` in the new format: the areas from the field,
+      not guessed.
+
 ## Known limits
 
 - Windows: `link-skills.sh` needs symlink support in git; not tested.

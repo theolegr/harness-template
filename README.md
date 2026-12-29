@@ -39,6 +39,11 @@ example, driven from a chat with Claude Code.
 4. **Update** — `init-harness.sh --update my-project` brings in a new version
    of the template: files you never edited are replaced, edits on both sides are
    merged (3-way), and your project data is never touched.
+5. **Learn** — the hooks log what slows the work down; every ~10 items a
+   `/retro` changes at most 3 things in the project's harness, with your OK, and
+   checks next time they helped. Gaps in the harness itself go to
+   `harness/TEMPLATE-FEEDBACK.md`, which `tools/harvest.py` reads across your
+   projects to improve the template (see *The feedback loops*).
 
 ## Why
 
@@ -95,7 +100,7 @@ change stays yours; when both changed it, the two are merged (3-way) if the
 edits don't overlap, else yours is kept and the new version written next to it
 as `<file>.harness-new`. A file you deleted is not re-added; new files are
 added. Your data (`GOAL.md`, `STATE.md`, `WAITING.md`, `FEATURES.json`, `EVAL.md`, `PLAN.md`,
-`DECISIONS.md`, `DESIGN.md`, `ARTIFACTS.md`) is never touched — no merge, no `.harness-new`; the
+`DECISIONS.md`, `DESIGN.md`, `ARTIFACTS.md`, `RETRO.md`, `TEMPLATE-FEEDBACK.md`) is never touched — no merge, no `.harness-new`; the
 update only says when the template's version of one changed (the new one is in
 `harness/template/project/`). No interview, no commit — review with `git diff`, then commit.
 `harness-status.sh` lists the `.harness-new` files until you've merged and
@@ -103,8 +108,10 @@ deleted them.
 
 `harness/template/` is replaced on each update: don't keep notes there (a file
 you added is kept, with a warning). A bug or a gap in the harness itself goes in
-`harness/TEMPLATE-FEEDBACK.md` in your project — tracked by git — then upstream
-as an issue or a PR.
+`harness/TEMPLATE-FEEDBACK.md` in your project — tracked by git, one entry per
+gap in the format at its top — then upstream as an issue or a PR, its link in
+**Sent**. `harness/.harness-version` (tracked) records the template commit the
+project runs; each `--update` rewrites it when the version changes.
 
 ## What you get
 
@@ -123,6 +130,7 @@ my-project/
 │   ├── agents/strategist.md   ← read-only strategist: overview, brainstorm, new items
 │   ├── skills/ship/           ← the outer loop, in the chat ("ship the next one")
 │   ├── skills/design/         ← visual direction before the first screen (UI projects)
+│   ├── skills/retro/          ← what slows the work down → at most 3 changes to the harness
 │   └── skills/harness-init/   ← the interview
 └── .agents/skills/        ← project skills, any agent (linked into .claude/skills/ for Claude Code)
 ```
@@ -143,6 +151,9 @@ In this repo, everything that gets copied lives in [`project/`](project/).
 | `PLAN.md` | Active plan (separate from execution) |
 | `DECISIONS.md` | Decision log (ADR-lite), in-repo |
 | `DESIGN.md` | Visual direction and the values to build UI with (brief, tokens, components, layout per size); `no UI` for a CLI or an API |
+| `RETRO.md` | The project's retros: the signals that stood out, at most 3 changes to the harness each with the signal it should move, what last time's changes did, what the user turned down. Newest first |
+| `TEMPLATE-FEEDBACK.md` | Gaps found in the harness itself, one entry each (Area, Seen, Gap, Fix here, Template, Sent); the status counts the ones not sent upstream |
+| `.harness-version` | The template commit the project runs, written by `init-harness.sh` (don't edit) |
 | `ARTIFACTS.md` | Links to the pages published outside the repo (design canvases, diagrams, shared mockups), current or archived; the dashboard links them under the goal |
 
 ### How we work — `harness/guide/` (changes rarely)
@@ -160,12 +171,13 @@ In this repo, everything that gets copied lives in [`project/`](project/).
 
 | File | Role |
 |---|---|
-| `harness-status.sh` | **Show** state, don't describe it — including what waits on you (`WAITING.md`), overdue first |
+| `harness-status.sh` | **Show** state, don't describe it — including what waits on you (`WAITING.md`), overdue first, and the harness itself: the template version, notes for the template not sent, a retro due, a project idle |
 | `dashboard.py` | The same state as one HTML page (`harness/dashboard.html`, git-ignored): progress (the backlog split by status in one bar), what's in progress and the last session, milestones, what waits on you (`WAITING.md`: the actions only you can do, then the questions, soonest due first, the 3 most pressing of each shown and the rest one click away, overdue in red, each linked to the items and milestones it holds up; *Later* folded), the backlog as one ordered list (details fold out; a blocked item links to the action or question it waits on; only the 3 newest shipped shown, the rest one click away), each metric against its target as a meter, the latest score and its trend, state, decisions, commits; the published pages (`ARTIFACTS.md`) one click away under the goal. Rewritten at the end of each Claude turn once it exists; an open tab reloads itself. `--open`, `--watch`. A view — writes nothing else |
 | `state.py` | The state as JSON — what `harness-status.sh` and `dashboard.py` read; agents can too |
 | `harness-check.sh` | The verification instrument (exit code); `TEST_CMD` / `LINT_CMD` at the top |
 | `disk.py` | When the disk runs low (under 15% free, 50 GB at most), shows what this project could free: the other worktrees (size, merged or not; `git worktree remove` for the clean, idle, merged ones) and the Xcode builds whose folder is gone. Suggests the commands, never runs them. In the status at session start, silent while there's room |
 | `loop.sh` | Outer loop engine with enforced maker/checker split |
+| `retro.py` | The project's feedback loop: the signals since the last retro (guard questions and refusals, on read-only lines or not; red checks; failed review rounds; reviewer findings cut; size of the files read at every boot; overdue items; notes for the template not sent), each past its threshold with where its cause usually is. `--due`: the status line when a retro is due (`HARNESS_RETRO_EVERY`, 10 items) or the project idle (30 days); `--start`: a dated `RETRO.md` entry with a snapshot; `log`: what the hooks call |
 | `link-skills.sh` | Links each `.agents/skills/<name>` into `.claude/skills/` (the only place Claude Code loads skills from); run at session start |
 | `feature.sh` | `add` a feature / bug / debt item; change a status — `done` / `cut` archives it to `FEATURES-DONE.json`; `blocked "<reason>"` keeps the reason apart; notes are appended, never replaced |
 | `hooks/other-sessions.py` | SessionStart hook: warns when another agent session is active in the same folder (→ work in a worktree); SessionEnd (`end`): records the session as ended |
@@ -186,6 +198,7 @@ In this repo, everything that gets copied lives in [`project/`](project/).
 | | Role | Writes code? |
 |---|---|---|
 | `ship` skill | The outer loop in the chat: pick one item → plan (you OK it) → build → reviewer → record | yes (the main agent) |
+| `retro` skill | Every ~10 items: the signals + two questions to the user → at most 3 changes to the project's harness, each OK'd, each with the signal it should move | harness files only |
 | `reviewer` agent | PASS/FAIL against the acceptance criterion; non-blocking `FINDING:` lines become `bug` / `debt` items | no — read-only |
 | `strategist` agent | Overview, questions, brainstorm; proposes new items tied to the goal, flags items to cut | no — read-only |
 | `harness-init` skill | The interview (init, or re-run to change goal / stack / features) | harness files only |
@@ -210,8 +223,39 @@ check at build time is a section of the `reviewer`. Both agents are pinned to th
   their own work ~10–25% higher. A failed item is marked `blocked` and the loop
   stops; it never retries on top of broken code.
 
-Plus a third: the **self-improvement loop** (`MEMORY.md`) that observes
-corrections and patches the process itself.
+Plus a third: the **self-improvement loop** that observes what goes wrong and
+patches the process itself — see *The feedback loops*.
+
+## The feedback loops
+
+The harness encodes guesses about what an agent gets wrong. Each project shows
+which guesses hold. Two loops turn that evidence into changes, both with a
+human deciding.
+
+**In each project — the retro.** The hooks log, without the agent's help, what
+went wrong along the way: each command the guard refused or asked about (its
+rule and the programs of the line, never the line: it may hold a secret), each
+red check the Stop hook sent back; `/ship` and `loop.sh` log each review's
+rounds. The backlog already says what was shipped and what was cut. The status
+says `↻ retro due` every ~10 items closed; the `retro` skill reads
+`retro.py`'s signals, asks the user what slowed them down and what they had to
+repeat, and proposes at most 3 changes — narrowing or deleting before adding —
+each with the signal it should move. The next retro checks it moved, else
+reverts. `harness/RETRO.md` keeps the history. Example: a guard that asks on
+the word "deploy" also asks on `ls deploy/` or `sed -n … deploy.sh`, and an
+unattended run waits on it for hours; `retro.py` reports such a rule as
+*asking on read-only commands*, with the programs.
+
+**Across projects — the harvest.** A cause in the harness itself goes to the
+project's `harness/TEMPLATE-FEEDBACK.md`, with the fix made there. In the
+template repo, `python3 tools/harvest.py` (every project under `~/Projects`, or
+the folders you name) reads them all and prints one report: the template
+version each project runs and how far behind it is (inferred from its files
+when it predates `.harness-version`), the notes grouped by area — the areas
+seen in the most projects first, sent or not —, the template files each project
+edited, the scripts they added, and a draft `IDEAS.md` entry per area with
+notes not sent yet. You decide in `IDEAS.md`; the projects get the fix with
+`--update`.
 
 ## Hooks — the rules the agent can't skip (Claude Code)
 
@@ -224,8 +268,8 @@ doesn't choose to run it, so it can't forget or bypass it. These are wired in
 | Session start | `link-skills.sh`, `harness-status.sh` | Project skills are linked for Claude Code; goal, current feature and git state are injected into the agent's context (the BOOT happens by itself); when the disk runs low, what could be freed (`disk.py`) |
 | Session start | `hooks/other-sessions.py` | Another session wrote from this folder in the last 15 min and hasn't ended → a warning: the late one works in its own worktree (`AGENTS.md` §5) |
 | Session end | `hooks/other-sessions.py end` | Records the session as ended (`harness/.sessions-ended`, git-ignored), so the next one doesn't take it for parallel work |
-| Before each Bash command | `hooks/guard-bash.py` | **Refuses** force-push, `reset --hard`, `clean -f`, `branch -D`, `rm -rf` (except build/cache dirs); **asks** before migrations, `DROP`/`TRUNCATE`, deploys |
-| When the agent wants to stop | `hooks/stop-check.sh` | Runs `harness-check.sh` in the session's checkout if files changed; if red, the agent gets the error and must keep working (blocks once in a row at most) |
+| Before each Bash command | `hooks/guard-bash.py` | **Refuses** force-push, `reset --hard`, `clean -f`, `branch -D`, `rm -rf` (except build/cache dirs); **asks** before migrations, `DROP`/`TRUNCATE`, deploys; each refusal or question is logged for the retro (rule and programs, never the command) |
+| When the agent wants to stop | `hooks/stop-check.sh` | Runs `harness-check.sh` in the session's checkout if files changed; if red, the agent gets the error and must keep working (blocks once in a row at most); each block is logged for the retro |
 | When the agent wants to stop | `dashboard.py` | Rewrites `harness/dashboard.html` if you've generated it once (never blocks) |
 
 - **The guard is a safety net, not a sandbox.** It matches command patterns, so
@@ -253,10 +297,12 @@ overhead. See `EVAL.md` → "future-proofing test".
 ```bash
 python3 tests/test_guard_bash.py   # the Bash guard: what it refuses, asks, lets through
 python3 tests/test_dashboard.py    # state.py + dashboard.py: what waits on you, published pages, links
+python3 tests/test_retro.py        # retro.py, the guard's events, TEMPLATE-FEEDBACK.md and the version
+python3 tests/test_harvest.py      # tools/harvest.py on two throwaway projects
 bash tests/smoke-install.sh        # install on a throwaway project, run its scripts, --update it
 ```
 
-No dependencies beyond `git`, `bash` and `python3`. CI runs all three on Linux and macOS.
+No dependencies beyond `git`, `bash` and `python3`. CI runs them all on Linux and macOS.
 
 ## Credits
 

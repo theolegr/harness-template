@@ -32,7 +32,8 @@ run "$ROOT/init-harness.sh" --no-interview --name "Smoke Test" --type cli "$DEMO
 cd "$DEMO"
 [ -z "$(git rev-list --all)" ] || fail "the install made a commit"
 STAGED="$(git diff --cached --name-only)"
-for f in AGENTS.md CLAUDE.md .gitignore .claude/settings.json harness/FEATURES.json harness/WAITING.md harness/scripts/hooks/guard-bash.py; do
+for f in AGENTS.md CLAUDE.md .gitignore .claude/settings.json harness/FEATURES.json harness/WAITING.md harness/scripts/hooks/guard-bash.py \
+         harness/.harness-version harness/RETRO.md harness/TEMPLATE-FEEDBACK.md harness/scripts/retro.py .claude/skills/retro/SKILL.md; do
   printf '%s\n' "$STAGED" | grep -qxF "$f" || fail "not staged after install: $f"
 done
 if printf '%s\n' "$STAGED" | grep -qxF .env; then fail ".env was staged"; fi
@@ -40,9 +41,17 @@ rm .env
 has AGENTS.md "# AGENTS.md — Smoke Test"
 has AGENTS.md "**Type**: cli"
 python3 -c 'import json; json.load(open(".claude/settings.json"))' || fail ".claude/settings.json is not valid JSON"
+# the template version: this clone's commit
+grep -qx "commit: $(git -C "$ROOT" rev-parse HEAD)" harness/.harness-version || { cat harness/.harness-version; fail "harness/.harness-version doesn't name the template's commit"; }
+has harness/template/.harness-version "commit: $(git -C "$ROOT" rev-parse HEAD)"
+has .gitignore "harness/.retro-events.jsonl"
 
 step "scripts, before the first commit"
 run ./harness/scripts/harness-status.sh
+has "$WORK/out.log" "── HARNESS ──"
+has "$WORK/out.log" "template $(git -C "$ROOT" rev-parse --short=7 HEAD)"
+run ./harness/scripts/retro.py
+run ./harness/scripts/retro.py --due
 run ./harness/scripts/harness-check.sh
 run python3 harness/scripts/state.py
 run python3 harness/scripts/dashboard.py
@@ -117,6 +126,8 @@ git commit -qam "smoke: user edits"
 GOAL_BEFORE="$(cat harness/GOAL.md)"
 
 run "$TPL/init-harness.sh" --update "$DEMO"
+has harness/.harness-version "commit: unknown"   # TPL: a copy without .git, nor a recorded version
+has "$WORK/out.log" "harness/.harness-version: template $(git -C "$ROOT" rev-parse --short=7 HEAD) → unknown"
 has harness/guide/TESTING.md "template: testing"
 has harness/guide/MEMORY.md "template: memory"
 has harness/guide/MEMORY.md "user: memory"

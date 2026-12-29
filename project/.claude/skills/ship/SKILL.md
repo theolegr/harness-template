@@ -101,6 +101,9 @@ Read the answer: the `VERDICT:` line, the blocking problems, the `FINDING:` line
    `./harness/scripts/feature.sh add <bug|debt> <prio> "<title>" "<how to check it's fixed>" "from review of <id>"`
    Add your own out-of-scope notes from step 3 the same way.
 2. `./harness/scripts/feature.sh <id> done`.
+   Then log the review for the retro — rounds = reviewers launched, verdict = the last one's:
+   `./harness/scripts/retro.py log review id=<id> rounds=<n> verdict=<PASS|FAIL>`
+   (also when you park an item after 2 failed rounds: `verdict=FAIL`).
 3. `harness/STATE.md`: Now, Next, Recently done, a session-log entry.
 4. The metric: if this item moved the number in `harness/GOAL.md`, update its
    "Current" value and add a row to `harness/EVAL.md` → Score history.
