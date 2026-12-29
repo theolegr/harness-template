@@ -29,6 +29,7 @@ test, which will show what the agent actually uses.
 | I-17 | Adopt skills that land in `.claude/skills/` | S | open |
 | I-18 | Disk space taken by parallel worktrees | S | decided — warn and suggest, done |
 | I-19 | Tell what the user must do from what they must answer | S | decided — `WAITING.md`, Q and A, done |
+| I-20 | Behavioral code-quality rules in `AGENTS.md` | S | open — PR #<n> |
 
 Sources: own ideas, and a comparison with [pi](https://github.com/earendil-works/pi)
 (commit `69f0be6`, 2026-10-02) — see *Context* at the end. I-14 to I-17: the first real project

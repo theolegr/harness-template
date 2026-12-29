@@ -74,7 +74,7 @@ are the way they are.
 1. **One thing at a time.** Pick ONE item from `harness/FEATURES.json` (a feature, a bug or tech debt),
    finish it, commit, repeat. In a chat, the `ship` skill runs that loop: plan → user OK → build →
    reviewer → record.
-2. **Plan before executing.** For anything >30min of work, write the plan to `harness/PLAN.md` first.
+2. **Plan before executing.** For anything >30min of work, write the plan to `harness/PLAN.md` first. For anything ambiguous, state your assumptions explicitly and ask rather than guess — don't silently pick an interpretation.
 3. **Show state, don't describe it.** Point at real files, real symbols, real errors.
 4. **Never self-grade.** Verification comes from tests, the eval harness, or the `reviewer` subagent
    (read-only, fresh context). Its non-blocking findings go to the backlog with
@@ -106,6 +106,16 @@ are the way they are.
     line, updated each time). Settled → the line leaves the file: a choice → `DECISIONS.md`; a done
     action, once you've checked it, unblocks its items (`feature.sh <id> todo`); an answer that asks them
     to do something → a new action ("A4, from Q12"). The status and the dashboard show it all first.
+
+### Code quality rules
+
+11. **Simplicity first.** Minimum code that solves the problem — nothing speculative, no features beyond what was asked, no abstractions for single-use code. If a senior engineer would call it overcomplicated, simplify.
+12. **Surgical changes.** Touch only what you must. Don't "improve" adjacent code, comments, or formatting. Don't refactor what isn't broken. Match existing style.
+13. **Read before you write.** Before adding code in a file, read the file's exports, the immediate caller, and any obvious shared utilities. If you don't understand why existing code is structured the way it is, ask — don't guess and patch over it.
+14. **Surface conflicts, don't average them.** If two patterns in the codebase contradict, pick one (more recent or more tested), explain why, and flag the other for cleanup. Don't blend conflicting patterns into incoherent code.
+15. **Match conventions.** Conformance beats taste inside the codebase. If you genuinely think a convention is harmful, surface it — don't fork it silently.
+16. **Tests verify intent, not just behaviour.** A test must encode *why* a behaviour matters, not just that it exists. A test that cannot fail when business logic changes is wrong.
+17. **Fail loud.** "Completed" is wrong if anything was skipped silently. "Tests pass" is wrong if any were skipped. Surface uncertainty — don't hide it.
 
 ## 6. Session boot sequence
 
