@@ -80,10 +80,12 @@ are the way they are.
    (read-only, fresh context). Its non-blocking findings go to the backlog with
    `harness/scripts/feature.sh add bug|debt …` — they're handled later like any feature.
 5. **Commit often.** Every completed feature = one commit with a clear message. If you open a branch, it is
-   one of three kinds, its name says which, and it has an end:
+   one of four kinds, its name says which, and it has an end:
    - `explore/<topic>`: a quick try, never merged. What it taught goes to `harness/DECISIONS.md` or the
      backlog, then it is deleted (tag it first if the code is worth keeping).
    - `work/<id>`: one backlog item, a few days. Merged back where it started, then deleted.
+   - `fix/<topic>`: an urgent bug on the main branch while a milestone is open. Starts from the main branch,
+     goes back to it fast, then the main branch is merged into the milestone. Then deleted.
    - `m<N>` (or its short name, `mvp`): a milestone, one active at a time. One PR into the main
      branch, then deleted. The next one may start from it once it only waits for that PR; merge it then
      with a merge commit, not a squash, or the next one can conflict with work already merged.
