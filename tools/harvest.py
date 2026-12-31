@@ -191,6 +191,9 @@ def project(p, commits, trees, head):
     sha, date, how = version(p, commits, trees)
     order = [c for c, _ in commits]
     behind = order.index(sha) if sha in order else None
+    if behind is None and sha:   # a commit that didn't change project/ (docs, a merge): count what did, since
+        n = git("rev-list", "--count", f"{sha}..HEAD", "--", "project").strip()
+        behind = int(n) if n.isdigit() else None
     text = (p / "harness/TEMPLATE-FEEDBACK.md").read_text(encoding="utf-8") \
         if (p / "harness/TEMPLATE-FEEDBACK.md").exists() else ""
     notes = []

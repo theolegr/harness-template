@@ -79,7 +79,10 @@ after realpath.
     pa, pb = h["projects"]
     print("── versions")
     check("recorded version read", pa["version"] == head and pa["version_how"] == "recorded", pa["version_how"])
-    check("missing version inferred from the files", pb["version"] == head and pb["version_how"].startswith("inferred"),
+    # inferred = the last commit that changed project/ (HEAD itself may be a merge or a docs commit)
+    last = subprocess.run(["git", "log", "-1", "--format=%H", "--", "project"], cwd=ROOT,
+                          capture_output=True, text=True).stdout.strip()
+    check("missing version inferred from the files", pb["version"] == last and pb["version_how"].startswith("inferred"),
           (pb["version"], pb["version_how"]))
     check("up to date: 0 commits behind", pa["behind"] == 0 and pb["behind"] == 0, (pa["behind"], pb["behind"]))
 
