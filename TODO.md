@@ -48,6 +48,12 @@ their session transcripts and git history.
       plan, build, review, state update — and a forced failure (blocked item,
       row in `STATE.md` Blockers, attempt kept on its branch).
 
+## Harvest (I-20) — not run for real yet
+
+- [ ] `tools/harvest.py` on the projects after they rewrite their
+      `TEMPLATE-FEEDBACK.md` in the new format: the areas from the field,
+      not guessed.
+
 ## Known limits
 
 - Windows: `link-skills.sh` needs symlink support in git; not tested.

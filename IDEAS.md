@@ -29,6 +29,7 @@ test, which will show what the agent actually uses.
 | I-17 | Adopt skills that land in `.claude/skills/` | S | open |
 | I-18 | Disk space taken by parallel worktrees | S | decided — warn and suggest, done |
 | I-19 | Tell what the user must do from what they must answer | S | decided — `WAITING.md`, Q and A, done |
+| I-20 | The template hears what the projects found | M | decided — harvest, done; the retro waits for a manual trial |
 
 Sources: own ideas, and a comparison with [pi](https://github.com/earendil-works/pi)
 (commit `69f0be6`, 2026-10-02) — see *Context* at the end. I-14 to I-17: the first real project
@@ -260,6 +261,38 @@ Both hold; our risk is doctrine piling up before it's been tested.
 
 <!-- ### I-XX — <idea> · <date>
 Chose <option> because <reason>. Done in <commit / file>. -->
+
+### I-20 — The template hears what the projects found · 2026-12-02
+
+**Evidence (six real projects, read on 2026-12-01).** All six keep a
+`harness/TEMPLATE-FEEDBACK.md` — about 35 notes, most with the evidence, the fix
+made there and its tests — in five formats, one in French. One project sent its
+notes upstream (2 PRs, 3 issues); the others' say "not filed", or nothing. So
+the same gap was paid for again: one project noted that the guard asks on the
+*word* "deploy" (unattended runs stopped for hours); another hit it ten days
+later and fixed it on its own; three
+projects rewrote the secret scan; two invented the same findings triage
+(occurrence × criticality, `ACCEPTED-RISKS.md`). No project could say which
+template version it ran; three were behind.
+
+Chose **a harvest across projects, a human deciding**. `TEMPLATE-FEEDBACK.md`
+ships with a format (Area, Seen, Gap, Fix here, Template, Sent) and is the
+project's data; the status counts the notes not sent. `init-harness.sh` writes
+`harness/.harness-version`. `tools/harvest.py` (template repo only) reads the
+projects, groups the notes by area, lists the template files they edited and the
+scripts they added, and drafts an `IDEAS.md` entry per area.
+
+Not built yet: **a retro in each project** (the hooks log guard prompts, red
+checks and review rounds; every ~10 items a skill proposes at most 3 changes to
+the project's harness). It was written and cut before the merge: it adds a
+script, a skill and logging in four hooks, and no retro had been run by hand to
+show which signals are used. Do one or two by hand on a real project first.
+Rejected: **auto-filing issues upstream** (outward-facing: the agent offers, the
+user OKs). Limits: the areas are guessed from words when a note has no
+**Area**; the older notes stay in their format until rewritten.
+Done in `state.py`, `harness-status.sh`, `TEMPLATE-FEEDBACK.md`,
+`init-harness.sh`, `tools/harvest.py`; tests in `tests/test_harvest.py`,
+`tests/smoke-install.sh`.
 
 ### I-19 — Tell what the user must do from what they must answer · 2026-11-04
 

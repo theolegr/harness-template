@@ -27,13 +27,16 @@ jobs:
 
       - name: Python syntax
         # compile(), not py_compile: same checks, no __pycache__ written
-        run: python3 -c 'import sys; [compile(open(f).read(), f, "exec") for f in sys.argv[1:]]' project/harness/scripts/*.py project/harness/scripts/hooks/*.py tests/*.py
+        run: python3 -c 'import sys; [compile(open(f).read(), f, "exec") for f in sys.argv[1:]]' project/harness/scripts/*.py project/harness/scripts/hooks/*.py tests/*.py tools/*.py
 
       - name: Guard tests
         run: python3 tests/test_guard_bash.py
 
       - name: Dashboard tests
         run: python3 tests/test_dashboard.py
+
+      - name: Harvest tests (what the projects say about the template)
+        run: python3 tests/test_harvest.py
 
       - name: Install + update on a throwaway project
         run: bash tests/smoke-install.sh

@@ -82,6 +82,22 @@ if not (acts or qs or w["later"]):
     print("  ✓ nothing")
 PY
 
+echo
+echo "── HARNESS ──"
+python3 - <<'PY' || echo "  ⚠ could not read the harness's own state (./harness/scripts/state.py shows the error)"
+import sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, "harness/scripts")
+from state import harness_meta
+m = harness_meta()
+v = m["version"]
+ver = (f"template {v.get('commit', '?')[:7]} ({v.get('date', '?')})" if v
+       else "template version unknown — installed before it was recorded; the next --update records it")
+notes = (f"  ·  {m['feedback_unsent']} notes for the template not sent (harness/TEMPLATE-FEEDBACK.md)"
+         if m["feedback_unsent"] else "")
+print(f"  {ver}{notes}")
+PY
+
 # disk running low → what this project could free (worktrees, leftover builds); silent otherwise
 python3 $H/scripts/disk.py --warn 2>/dev/null || true
 

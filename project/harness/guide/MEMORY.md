@@ -14,6 +14,7 @@
 | What's left (features, bugs, debt) | `harness/FEATURES.json` | until done → `FEATURES-DONE.json` |
 | Hard-won procedures | `.agents/skills/` | maintained, pruned |
 | Links to pages published outside the repo (canvases, diagrams) | `harness/ARTIFACTS.md` | a line per page, marked archived when stale |
+| Gaps in the harness itself | `harness/TEMPLATE-FEEDBACK.md` | until sent upstream |
 | The target | `harness/GOAL.md` | reviewed weekly |
 
 ## The agent's own memory vs. the repo
@@ -56,6 +57,8 @@ follows. Extract the **principle** instead:
 
 Instructions are code: versioned, reviewed as a diff, revertable. That's how the
 harness improves itself **without losing human control**.
+
+A cause that isn't this project's but the harness's → `harness/TEMPLATE-FEEDBACK.md`.
 
 ## Anti-patterns
 

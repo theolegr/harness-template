@@ -429,6 +429,80 @@ def update_warnings():
             f"next to it, then delete the .harness-new"] if pending else []
 
 
+# ── The harness itself: the template version it runs, the notes for the template ──
+
+def harness_version():
+    """harness/.harness-version, written by init-harness.sh: the template commit this project runs.
+    None when the project was set up before the file existed (its next --update writes it)."""
+    out = {}
+    for line in read("harness/.harness-version").splitlines():
+        k, sep, v = line.partition(":")
+        if sep and not line.startswith("#") and v.strip():
+            out[k.strip()] = v.strip()
+    return out or None
+
+
+# an entry: '## 2026-11-12 — title', or '## T-01 — title' / '### TB-01 — title' (older files)
+FB_HEAD = re.compile(r"^#{2,3}\s+((?:\d{4}-\d{2}-\d{2}|[A-Z]{1,3}-\d+)\b.*)$")
+FB_ROW = re.compile(r"^\|\s*(\d{4}-\d{2}-\d{2})\s*\|(.*)$")   # older files: a table row that starts with a date
+FB_SENT = re.compile(
+    r"https?://github\.com/\S+/(?:issues|pull)/\d+|\b(?:issue|PR|pull request)\s+#\d+|fixed upstream"
+    r"|\*\*(?:sent|filed|reported|envoyé)\*\*\s*:\s*(?!no\b|not\b|non\b|pas\b|none\b|<|—)\S", re.I)
+FB_FIELD = re.compile(r"^\s*[-*]\s+\*\*([^*]+)\*\*\s*:\s*(.*)$")
+
+
+def feedback_entries(text=None):
+    """The entries of harness/TEMPLATE-FEEDBACK.md, the gaps a project found in the harness itself.
+
+    An entry is a heading that starts with a date or an id ('## 2026-11-12 — …', '### TB-01 — …') and
+    what follows it up to the next heading, or a table row that starts with a date (older files).
+    Sent = it links to its issue or PR, says it was fixed upstream, or sits under a 'Sent' heading.
+    The format the template ships is at the top of the file, in a comment: comments are skipped."""
+    text = re.sub(r"<!--.*?-->", "", read("harness/TEMPLATE-FEEDBACK.md") if text is None else text, flags=re.S)
+    out, cur, section = [], None, ""
+    for line in text.splitlines():
+        head = FB_HEAD.match(line)
+        if head or line.startswith("#"):
+            cur = None
+            if head:
+                title = head.group(1)
+                date = re.match(r"\d{4}-\d{2}-\d{2}", title)
+                title = re.sub(r"^(\d{4}-\d{2}-\d{2})\s*[—–-]\s*", "", title)
+                cur = {"date": date.group(0) if date else None, "title": title.strip(), "body": "",
+                       "fields": {}, "section": section}
+                out.append(cur)
+            else:
+                section = line.lstrip("#").strip()
+            continue
+        row = FB_ROW.match(line)
+        if row:
+            cells = [c.strip() for c in row.group(2).split("|")]
+            out.append({"date": row.group(1), "title": cells[0] if cells else "", "body": line,
+                        "fields": {}, "section": section})
+            continue
+        if cur is not None:
+            cur["body"] += line + "\n"
+            f = FB_FIELD.match(line)
+            if f:
+                cur["fields"][f.group(1).strip().lower()] = f.group(2).strip()
+    for e in out:
+        sec = e.pop("section").lower()
+        if re.search(r"\b(?:to send|à envoyer|not sent)\b", sec):
+            e["sent"] = False
+        elif re.search(r"\b(?:sent|envoyé|filed|reported)\b", sec):
+            e["sent"] = True
+        else:
+            e["sent"] = bool(FB_SENT.search(e["title"] + "\n" + e["body"]))
+    return out
+
+
+def harness_meta():
+    """The harness itself, for the status: its version and the notes not sent to the template."""
+    fb = feedback_entries()
+    return {"version": harness_version(), "feedback": len(fb),
+            "feedback_unsent": sum(not e["sent"] for e in fb)}
+
+
 def placeholder_lines():
     """Lines of the files the interview fills in that still hold a placeholder."""
     return sum(placeholder(l) for f in ("AGENTS.md", "harness/GOAL.md", "harness/FEATURES.json")
@@ -455,7 +529,7 @@ def collect():
             "generated": datetime.datetime.now().isoformat(timespec="seconds"),
             "goal": goal(), "state": st, "backlog": b, "eval": evals(), "plan": plan(),
             "decisions": decisions(), "waiting": w, "artifacts": artifacts(),
-            "git": git(), "checks": checks(), "warnings": warnings}
+            "git": git(), "checks": checks(), "harness": harness_meta(), "warnings": warnings}
 
 
 if __name__ == "__main__":
