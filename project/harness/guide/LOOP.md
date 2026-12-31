@@ -106,3 +106,22 @@ Which get sharper every run vs. just run? Fewer loops that compound beat more lo
   checkout path that outlives the worktree. Remove a worktree once merged. When
   space runs low, the status lists the other worktrees and leftover builds
   (`disk.py`) — it suggests, the user decides.
+
+## Branches
+
+Committing on the current branch is fine. If you open a branch, it is one of four
+kinds, its name says which, and it has an end:
+
+| Branch | For | End |
+|---|---|---|
+| `explore/<topic>` | a quick try | never merged: what it taught goes to `harness/DECISIONS.md` or the backlog, then deleted (tag it first if the code is worth keeping) |
+| `work/<id>` | one backlog item, a few days | merged back where it started, then deleted |
+| `fix/<topic>` | an urgent bug on the main branch while a milestone is open | starts from the main branch and goes back to it fast; the main branch is then merged into the milestone; then deleted |
+| `m<N>` (or a short name, `mvp`) | a milestone, one active at a time | one PR into the main branch, then deleted |
+
+- The next milestone may start from the current one once that one only waits for
+  its PR. Merge that PR with a merge commit, not a squash, or the next branch can
+  conflict with work already merged.
+- `loop/<id>` and `wip/<id>` are the harness's own.
+- A tool named the branch (`claude/…`)? Say its kind in the PR.
+- Deleting a branch takes the user's OK.
