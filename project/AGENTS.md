@@ -75,11 +75,14 @@ are the way they are.
    finish it, commit, repeat. In a chat, the `ship` skill runs that loop: plan → user OK → build →
    reviewer → record.
 2. **Plan before executing.** For anything >30min of work, write the plan to `harness/PLAN.md` first.
+   A task that can be read two ways: say what you assume, or ask — don't pick a reading silently.
 3. **Show state, don't describe it.** Point at real files, real symbols, real errors.
 4. **Never self-grade.** Verification comes from tests, the eval harness, or the `reviewer` subagent
    (read-only, fresh context). Its non-blocking findings go to the backlog with
    `harness/scripts/feature.sh add bug|debt …` — they're handled later like any feature.
-5. **Commit often.** Every completed feature = one commit with a clear message.
+5. **Commit often.** Every completed feature = one commit with a clear message. A branch you open has a
+   kind, said by its name (`explore/`, `work/`, `fix/`, `m<N>`), and an end: merged or written down, then
+   deleted with the user's OK — `harness/guide/LOOP.md` → Branches.
 6. **Ask before destructive actions.** No deletes, no force-push, no schema migrations without confirmation.
    In Claude Code this is enforced by hooks (`.claude/settings.json`): destructive commands are refused,
    and you can't end a turn while `harness-check.sh` is red.
@@ -106,6 +109,10 @@ are the way they are.
     line, updated each time). Settled → the line leaves the file: a choice → `DECISIONS.md`; a done
     action, once you've checked it, unblocks its items (`feature.sh <id> todo`); an answer that asks them
     to do something → a new action ("A4, from Q12"). The status and the dashboard show it all first.
+11. **Change only what the task needs.** Don't "improve" the code, comments or formatting next to it, and
+    don't refactor what isn't broken. What you'd change beyond the task → the backlog (`feature.sh add debt …`).
+12. **Say what was skipped.** "Done" is wrong if a step was left out, "tests pass" is wrong if some were
+    skipped or not run. Not sure it worked? Say so, and what you didn't check.
 
 ## 6. Session boot sequence
 
