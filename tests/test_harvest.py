@@ -63,7 +63,6 @@ def main():
 - **Area**: state
 - **Sent**: https://github.com/o/harness-template/issues/9
 """)
-    (a / "harness/RETRO.md").write_text("# RETRO.md\n\n## 2026-11-20 — retro\n\n- **Signals**: x\n")
 
     b = installed(tmp, "beta")   # no .harness-version: set up before it existed
     (b / "harness/TEMPLATE-FEEDBACK.md").write_text("""# notes
@@ -93,7 +92,6 @@ after realpath.
     check("Filed: not yet → not sent", [n["sent"] for n in guard if n["project"] == "beta"] == [False], guard)
     check("the fix made there is read, wrapped lines joined",
           any("SAFE_RM takes /tmp, after realpath" in n["fix"] for n in guard), [n["fix"] for n in guard])
-    check("a retro is listed", pa["retros"] == ["2026-11-20"], pa["retros"])
 
     print("── edits and additions")
     check("an edited template file is listed with its lines", pa["drift"] == {"harness/guide/TESTING.md": 2},

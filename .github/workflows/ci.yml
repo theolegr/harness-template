@@ -35,10 +35,7 @@ jobs:
       - name: Dashboard tests
         run: python3 tests/test_dashboard.py
 
-      - name: Retro tests (the project's feedback loop)
-        run: python3 tests/test_retro.py
-
-      - name: Harvest tests (the template's feedback loop)
+      - name: Harvest tests (what the projects say about the template)
         run: python3 tests/test_harvest.py
 
       - name: Install + update on a throwaway project

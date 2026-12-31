@@ -20,7 +20,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-sys.dont_write_bytecode = True   # it imports retro.py: no __pycache__ left in harness/scripts/
 ROOT = Path(__file__).resolve().parents[2]
 H = ROOT / "harness"
 TOKEN = re.compile(r"<([A-Za-z][^>]*)>")
@@ -498,16 +497,10 @@ def feedback_entries(text=None):
 
 
 def harness_meta():
-    """The harness itself, for the status: its version, the notes not sent to the template, and the
-    retro (due, or the project idle) from retro.py."""
+    """The harness itself, for the status: its version and the notes not sent to the template."""
     fb = feedback_entries()
-    try:
-        import retro   # same folder; a project updated in part may not have it
-        nudges = retro.nudges()
-    except Exception:
-        nudges = []
     return {"version": harness_version(), "feedback": len(fb),
-            "feedback_unsent": sum(not e["sent"] for e in fb), "nudges": nudges}
+            "feedback_unsent": sum(not e["sent"] for e in fb)}
 
 
 def placeholder_lines():

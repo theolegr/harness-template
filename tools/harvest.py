@@ -6,7 +6,7 @@ harness/TEMPLATE-FEEDBACK.md, adapts the harness's files to its needs, and adds 
 next to them. This reads all of it, across projects, and prints one report:
 
   1. the projects: the template version each runs (harness/.harness-version, or inferred from its
-     files for a project set up before the file existed), how far behind it is, its notes, its retros;
+     files for a project set up before the file existed), how far behind it is, its notes;
   2. the notes, grouped by area of the harness, the areas seen by the most projects first;
   3. the template files the projects edited (their local fixes and adaptations), the most edited first;
   4. what the projects added next to the harness (scripts, hooks, agents);
@@ -39,7 +39,7 @@ _spec.loader.exec_module(state)
 
 # the project's data: its own content, not an edit of the template's
 DATA = {"harness/GOAL.md", "harness/STATE.md", "harness/WAITING.md", "harness/FEATURES.json", "harness/EVAL.md",
-        "harness/PLAN.md", "harness/DECISIONS.md", "harness/DESIGN.md", "harness/ARTIFACTS.md", "harness/RETRO.md",
+        "harness/PLAN.md", "harness/DECISIONS.md", "harness/DESIGN.md", "harness/ARTIFACTS.md",
         "harness/TEMPLATE-FEEDBACK.md", "AGENTS.md"}   # AGENTS.md: filled in by the interview, compared apart
 
 # area → (label, words that point to it). The first area with the most hits wins.
@@ -198,10 +198,8 @@ def project(p, commits, trees, head):
         area, src = area_of(e)
         notes.append({"date": e["date"], "title": e["title"], "sent": e["sent"], "area": area,
                       "area_source": src, "fix": fix_line(e)[:300]})
-    retro_text = (p / "harness/RETRO.md").read_text(encoding="utf-8") if (p / "harness/RETRO.md").exists() else ""
     return {"name": p.name, "path": str(p), "version": sha, "version_date": date, "version_how": how,
             "behind": behind, "notes": notes, "drift": drift(p, sha), "added": additions(p, head),
-            "retros": re.findall(r"^## (\d{4}-\d{2}-\d{2})", retro_text, flags=re.M),
             "formatted": "**Sent**" in text}
 
 
@@ -236,8 +234,8 @@ def md(h):
         out += [f"Template: `{head[0][:7]}` ({head[1]}). Read-only report: decide in IDEAS.md, then mark the notes "
                 f"**Sent** in each project.", ""]
 
-    out += ["## 1. Projects", "", "| Project | Runs | Behind | Notes (not sent) | Retros | Format |",
-            "|---|---|---|---|---|---|"]
+    out += ["## 1. Projects", "", "| Project | Runs | Behind | Notes (not sent) | Format |",
+            "|---|---|---|---|---|"]
     for p in h["projects"]:
         ver = f"`{p['version'][:7]}` {p['version_date'] or ''}" if p["version"] else "?"
         if p["version_how"] != "recorded":
@@ -245,7 +243,7 @@ def md(h):
         behind = "—" if p["behind"] is None else ("up to date" if p["behind"] == 0 else f"{p['behind']} commits")
         unsent = sum(not n["sent"] for n in p["notes"])
         out.append(f"| {p['name']} | {ver} | {behind} | {len(p['notes'])} ({unsent}) | "
-                   f"{p['retros'][0] if p['retros'] else 'none'} | {'yes' if p['formatted'] else 'old'} |")
+                   f"{'yes' if p['formatted'] else 'old'} |")
 
     out += ["", "## 2. Notes, by area (most projects first)", ""]
     ranked = sorted(h["areas"].items(), key=lambda kv: (-len({n["project"] for n in kv[1]}),

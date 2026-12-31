@@ -41,7 +41,6 @@ if OUT="$(bash harness/scripts/harness-check.sh 2>&1)"; then   # bash: a lost ex
   exit 0
 fi
 
-python3 harness/scripts/retro.py log check-red >/dev/null 2>&1 || true   # a signal for the retro
 {
   echo "harness-check.sh FAILED — you can't stop on a red check (harness/guide/TESTING.md)."
   echo "Fix the cause, or if it can't be fixed now, say so plainly and why."

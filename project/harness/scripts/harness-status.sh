@@ -96,8 +96,6 @@ ver = (f"template {v.get('commit', '?')[:7]} ({v.get('date', '?')})" if v
 notes = (f"  ·  {m['feedback_unsent']} notes for the template not sent (harness/TEMPLATE-FEEDBACK.md)"
          if m["feedback_unsent"] else "")
 print(f"  {ver}{notes}")
-for n in m["nudges"]:   # a retro due, the project idle
-    print(f"  {n}")
 PY
 
 # disk running low → what this project could free (worktrees, leftover builds); silent otherwise

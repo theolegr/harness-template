@@ -33,7 +33,7 @@ cd "$DEMO"
 [ -z "$(git rev-list --all)" ] || fail "the install made a commit"
 STAGED="$(git diff --cached --name-only)"
 for f in AGENTS.md CLAUDE.md .gitignore .claude/settings.json harness/FEATURES.json harness/WAITING.md harness/scripts/hooks/guard-bash.py \
-         harness/.harness-version harness/RETRO.md harness/TEMPLATE-FEEDBACK.md harness/scripts/retro.py .claude/skills/retro/SKILL.md; do
+         harness/.harness-version harness/TEMPLATE-FEEDBACK.md; do
   printf '%s\n' "$STAGED" | grep -qxF "$f" || fail "not staged after install: $f"
 done
 if printf '%s\n' "$STAGED" | grep -qxF .env; then fail ".env was staged"; fi
@@ -44,14 +44,11 @@ python3 -c 'import json; json.load(open(".claude/settings.json"))' || fail ".cla
 # the template version: this clone's commit
 grep -qx "commit: $(git -C "$ROOT" rev-parse HEAD)" harness/.harness-version || { cat harness/.harness-version; fail "harness/.harness-version doesn't name the template's commit"; }
 has harness/template/.harness-version "commit: $(git -C "$ROOT" rev-parse HEAD)"
-has .gitignore "harness/.retro-events.jsonl"
 
 step "scripts, before the first commit"
 run ./harness/scripts/harness-status.sh
 has "$WORK/out.log" "── HARNESS ──"
 has "$WORK/out.log" "template $(git -C "$ROOT" rev-parse --short=7 HEAD)"
-run ./harness/scripts/retro.py
-run ./harness/scripts/retro.py --due
 run ./harness/scripts/harness-check.sh
 run python3 harness/scripts/state.py
 run python3 harness/scripts/dashboard.py

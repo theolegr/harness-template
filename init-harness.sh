@@ -30,7 +30,7 @@
 #
 # Non-destructive: a file that already exists is kept as-is; if the harness
 # version differs, it is written next to it as <file>.harness-new for review.
-# Your data (GOAL, STATE, WAITING, FEATURES, EVAL, PLAN, DECISIONS, DESIGN, ARTIFACTS, RETRO,
+# Your data (GOAL, STATE, WAITING, FEATURES, EVAL, PLAN, DECISIONS, DESIGN, ARTIFACTS,
 # TEMPLATE-FEEDBACK in harness/) is never touched once it exists: no merge, no <file>.harness-new.
 # harness/.harness-version records the template commit installed (rewritten by each --update).
 #
@@ -98,7 +98,7 @@ fi
 is_data() {
   case "$1" in
     harness/GOAL.md|harness/STATE.md|harness/WAITING.md|harness/FEATURES.json|harness/EVAL.md|harness/PLAN.md|\
-    harness/DECISIONS.md|harness/DESIGN.md|harness/ARTIFACTS.md|harness/RETRO.md|harness/TEMPLATE-FEEDBACK.md) return 0;;
+    harness/DECISIONS.md|harness/DESIGN.md|harness/ARTIFACTS.md|harness/TEMPLATE-FEEDBACK.md) return 0;;
   esac
   return 1
 }
@@ -170,7 +170,7 @@ while IFS= read -r f; do
   fi
 done < <(cd "$SRC/project" && find . -type f ! -name '.DS_Store' ! -path '*/__pycache__/*' | sed 's|^\./||' | sort)
 chmod +x harness/scripts/*.sh harness/scripts/*.py
-# the template version this project runs (status, retro, the template's harvest.py): tracked by git
+# the template version this project runs (status, the template's harvest.py): tracked by git
 # (rewritten only when the version changes: an update to the same template changes nothing)
 if [ "$(grep -E '^(commit|date|modified):' harness/.harness-version 2>/dev/null || true)" != "$VERSION" ]; then
   { echo "# Written by init-harness.sh: the harness template version this project runs. Don't edit."
@@ -242,7 +242,7 @@ fi
 # 3. .gitignore — the template copy and the loop's runtime files never go in git
 touch .gitignore
 for pat in harness/template/ harness/.loop.log harness/.loop.stop harness/.check.ok harness/dashboard.html \
-           harness/.sessions-ended harness/.retro-events.jsonl '*.harness-new'; do
+           harness/.sessions-ended '*.harness-new'; do
   grep -qxF "$pat" .gitignore || echo "$pat" >> .gitignore
 done
 echo "  + .gitignore entries"
@@ -268,10 +268,6 @@ if [ "$UPDATE" -eq 1 ]; then
   if printf '%s\n' "${ADDED[@]+"${ADDED[@]}"}" | grep -qxF harness/WAITING.md; then
     echo "   New: harness/WAITING.md holds what waits on you, as questions (Q) and actions only you can do (A)."
     echo "   Ask the agent to move STATE.md's Open questions there (the status reminds it until it's done)."
-  fi
-  if printf '%s\n' "${ADDED[@]+"${ADDED[@]}"}" | grep -qxF harness/RETRO.md; then
-    echo "   New: a retro every ~10 items closed (/retro): the hooks now log what slows the work down,"
-    echo "   the status says when a retro is due, harness/RETRO.md keeps what changed and why."
   fi
   if [ -f harness/TEMPLATE-FEEDBACK.md ] && ! grep -q '\*\*Sent\*\*' harness/TEMPLATE-FEEDBACK.md; then
     echo "   harness/TEMPLATE-FEEDBACK.md predates its format (Area, Seen, Gap, Fix here, Template, Sent):"

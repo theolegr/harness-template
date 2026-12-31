@@ -14,7 +14,6 @@
 | What's left (features, bugs, debt) | `harness/FEATURES.json` | until done → `FEATURES-DONE.json` |
 | Hard-won procedures | `.agents/skills/` | maintained, pruned |
 | Links to pages published outside the repo (canvases, diagrams) | `harness/ARTIFACTS.md` | a line per page, marked archived when stale |
-| How the harness changed here, and why | `harness/RETRO.md` | an entry per retro |
 | Gaps in the harness itself | `harness/TEMPLATE-FEEDBACK.md` | until sent upstream |
 | The target | `harness/GOAL.md` | reviewed weekly |
 
@@ -59,12 +58,6 @@ follows. Extract the **principle** instead:
 Instructions are code: versioned, reviewed as a diff, revertable. That's how the
 harness improves itself **without losing human control**.
 
-**When.** A correction is handled when it happens (steps 1, 3, 4) if its principle
-is plain. Step 2 — the pattern across corrections — is the retro's job: every
-~10 items closed, the `retro` skill reads the signals the hooks logged (guard
-prompts, red checks, failed reviews), the backlog (findings cut) and the user's
-own answers, changes at most 3 things in this project's harness, each with the
-signal it should move, and checks next time that it moved (`harness/RETRO.md`).
 A cause that isn't this project's but the harness's → `harness/TEMPLATE-FEEDBACK.md`.
 
 ## Anti-patterns

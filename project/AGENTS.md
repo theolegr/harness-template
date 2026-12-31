@@ -134,7 +134,6 @@ Follow `harness/guide/BOOT.md` at the start of every session. It takes 30 second
 | Active plan | `harness/PLAN.md` |
 | Outer loop, automations, parallel work | `harness/guide/LOOP.md` |
 | Memory + learning from corrections | `harness/guide/MEMORY.md` |
-| How the harness changes in this project, and why (a retro every ~10 items, the status says when) | `harness/RETRO.md` — `/retro`; the signals: `./harness/scripts/retro.py` |
 | A bug or gap in the harness itself (not the project) | `harness/TEMPLATE-FEEDBACK.md` (format at its top), then an issue or PR on the template repo, its link in **Sent** |
 | External skills to suggest | `harness/guide/SKILLS.md` |
 | Health check (exit code = verdict) | `harness/scripts/harness-check.sh` |
